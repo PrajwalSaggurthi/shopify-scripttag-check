@@ -72,6 +72,16 @@ class CliTests(unittest.TestCase):
         self.assertIn("needs_activation", text)
         self.assertIn("Next step:", text)
 
+    def test_shop_supplied_text_cannot_inject_terminal_escapes(self):
+        evil = dict(TAG, src="https://cdn.app/a.js\x1b]8;;http://evil\x07")
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"SHOPIFY_ACCESS_TOKEN": "shpat_secret_1234567890"}), \
+                contextlib.redirect_stdout(out):
+            check.main(["--shop", "s.myshopify.com", "--app-name", "my-app", "--embed-handle", "app-embed"],
+                       transport=fake_transport([evil], NONE))
+        self.assertNotIn("\x1b", out.getvalue())
+        self.assertIn("\\x1b", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

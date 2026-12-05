@@ -278,16 +278,22 @@ _STATUS_COLORS = {
 
 
 
+def _safe(value: object) -> str:
+    """Make shop-supplied text safe to print: escape control characters (ESC, C0/C1)."""
+    text = "" if value is None else str(value)
+    return "".join(c if c.isprintable() else repr(c)[1:-1] for c in text)
+
+
 def format_check_embed_report(result: AuditResult, masked_token: str) -> str:
     """Format a verbose single-shop report for support tickets."""
     lines = [
-        f"Shop:           {result.shop}",
+        f"Shop:           {_safe(result.shop)}",
         f"Token:          {masked_token or '<none>'}",
         f"Status:         {result.status}",
         f"Checked At:     {result.checked_at}",
-        f"Main Theme:     {result.theme_name or '<unknown>'} ({result.theme_id or 'n/a'})",
-        f"settings_data:  mode={result.settings_mode or 'n/a'}"
-        + (f" preset={result.preset_name}" if result.preset_name else ""),
+        f"Main Theme:     {_safe(result.theme_name or '<unknown>')} ({_safe(result.theme_id or 'n/a')})",
+        f"settings_data:  mode={_safe(result.settings_mode or 'n/a')}"
+        + (f" preset={_safe(result.preset_name)}" if result.preset_name else ""),
         f"Embed Found:    {result.embed_found}",
         f"Embed Disabled: {result.embed_disabled}",
     ]
@@ -295,17 +301,17 @@ def format_check_embed_report(result: AuditResult, masked_token: str) -> str:
         lines.append("Matching Embed Blocks:")
         for m in result.embed_result.matches:
             lines.append(
-                f"  - id={m.block_id} type={m.block_type} disabled={m.disabled}"
+                f"  - id={_safe(m.block_id)} type={_safe(m.block_type)} disabled={m.disabled}"
             )
     lines.append(
         f"ScriptTags:     {result.tag_count if result.tag_count is not None else 'n/a'}"
     )
     for tag in result.tags:
         lines.append(
-            f"  - id={tag.id} scope={tag.display_scope} src={tag.src} created={tag.created_at}"
+            f"  - id={_safe(tag.id)} scope={_safe(tag.display_scope)} src={_safe(tag.src)} created={_safe(tag.created_at)}"
         )
     if result.activation_link:
-        lines.append(f"Activation URL: {result.activation_link}")
+        lines.append(f"Activation URL: {_safe(result.activation_link)}")
     if result.error_detail:
-        lines.append(f"Detail:         {result.error_detail}")
+        lines.append(f"Detail:         {_safe(result.error_detail)}")
     return "\n".join(lines)
