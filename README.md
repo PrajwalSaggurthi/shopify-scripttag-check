@@ -41,3 +41,7 @@ This free edition checks one shop at a time. The [Shopify ScriptTag to App Embed
 Reads the main theme only. Shopify said it may revisit the timeline in January 2027, so check the changelog. Independent project, not affiliated with or endorsed by Shopify.
 
 MIT licensed.
+
+## Other dated API shutdowns
+
+The [API Sunset Tracker](https://prajwalsaggurthi.github.io/api-sunset-tracker/) lists every dated shutdown we track (OpenAI, Google, Shopify, Apple, Microsoft), each with its vendor source and a free scanner.
